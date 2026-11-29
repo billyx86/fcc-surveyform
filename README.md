@@ -29,20 +29,25 @@ Open `index.html` in a browser.
   13-step form. The outline colour and the submit button fill are pinned
   to WCAG 1.4.11 non-text contrast (≥3.0:1 on both the grey form panel
   and the dark page background, #14).
-- **Submit gives feedback, no page reload (#8)** — a tiny `script.js`
-  intercepts the demo form's `submit`, shows a `role="status"`
-  confirmation line, and resets the fields. The browser's native
-  constraint validation is untouched (invalid submits are still
+- **Submit gives feedback, no page reload (#8, #13, #16)** — a tiny
+  `script.js` intercepts the demo form's `submit`, shows an honest
+  `role="status"` confirmation line noting that nothing is kept or sent
+  (#13), and resets the fields. The status clears automatically after 6 s
+  or immediately as soon as you start a new entry (#16). The browser's
+  native constraint validation is untouched (invalid submits are still
   blocked before any feedback is shown).
 
 ## Tests
 
-A `node:test` suite validates the HTML and CSS — responsive viewport meta,
-label associations, the fieldset/legend grouping, the focus-visible outline
-(#10), the WCAG 1.4.11 non-text contrast ratios for the focus outline,
-the submit button and the input border (#14), the submit interception +
-status message (#8), and that every
-`href`/`src` points at a real file:
+A `node:test` suite validates the HTML, CSS, script behaviour and repo
+metadata — responsive viewport meta, label associations, the
+fieldset/legend grouping, the focus-visible outline (#10), the WCAG
+1.4.11 non-text contrast ratios for the focus outline, the submit button
+and the input border (#14), the submit interception + honest status
+message (#8, #13), the status lifecycle (#16), the pinned Node version
+(#17), and that every `href`/`src` points at a real file.
+
+Requires Node 20+ (CI and `.nvmrc` use 22); run `npm test`.
 
 ```sh
 npm test
@@ -52,10 +57,17 @@ npm test
 
 - `index.html` — form markup
 - `styles.css` — dark-themed styling
-- `script.js` — submit interception + `role="status"` confirmation (#8)
+- `script.js` — submit interception + `role="status"` confirmation that
+  clears when a new entry starts (#8, #16)
+- `.nvmrc` — pinned Node 22 runtime version (#17)
 - `tests/html.test.js` — HTML validation tests
 - `tests/css.test.js` — focus-visible outline (#10) + WCAG 1.4.11
   non-text contrast assertions (#14)
-- `tests/submit.test.js` — submit interception + status assertions (#8)
+- `tests/submit.test.js` — submit interception + honest status copy
+  assertions (#8, #13)
+- `tests/behaviour.test.js` — vm-based behavioural tests for submit and
+  status lifecycle (#16)
+- `tests/repo.test.js` — Node version pin and documentation assertions
+  (#17)
 - `tests/line-endings.test.js` — line-ending hygiene: a normalizing
   `.gitattributes` and no CR bytes in tracked text files (#9)
