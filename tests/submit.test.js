@@ -59,3 +59,24 @@ test("submitting a valid form shows a confirmation the user can perceive (#8)", 
         "script.js does not look up the form/status elements to drive the UI"
     );
 });
+
+test("submit status copy is honest and does not claim persistence (#13)", () => {
+    const match = html.match(/<p\b[^>]*\bid=["']submit-status["'][^>]*>([\s\S]*?)<\/p>/i);
+    assert.ok(match, "no <p id=\"submit-status\"> element found in index.html");
+    const text = match[1].replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    assert.doesNotMatch(
+        text,
+        /\b(recorded|stored|saved)\b/i,
+        "status copy must not claim that answers were recorded, stored, or saved"
+    );
+    assert.match(
+        text,
+        /demo form/i,
+        "status copy should identify the page as a demo form"
+    );
+    assert.match(
+        text,
+        /not sent|nothing was sent|weren't saved or sent/i,
+        "status copy should state that nothing was sent"
+    );
+});
