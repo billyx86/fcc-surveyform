@@ -99,3 +99,10 @@ button:focus-visible {
   color: #ffffff;
   margin: 0 0 1rem;
 }
+
+@media (max-width: 700px) {
+  body { height: auto; min-height: 100vh; }
+  .header { min-width: 0; }
+  form { width: 100%; max-width: 100%; min-width: 0; padding: 1.25em; }
+  button { min-width: 0; width: 100%; }
+}

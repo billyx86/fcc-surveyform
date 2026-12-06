@@ -2,7 +2,9 @@
 
 freeCodeCamp **"Survey Form"** certification project — a styled HTML form
 that collects survey feedback. Data is not collected anywhere; this is a
-front-end demo.
+front-end demo. The document `<head>` carries a meta description, Open
+Graph / Twitter cards and an SVG favicon (#19), and the form collapses to
+full width below 700px on mobile viewports (#20).
 
 ## Usage
 
@@ -55,8 +57,11 @@ npm test
 
 ## Project structure
 
-- `index.html` — form markup
-- `styles.css` — dark-themed styling
+- `index.html` — form markup, meta description, Open Graph / Twitter
+  cards and favicon links (#19)
+- `favicon.svg` — SVG site icon (#19)
+- `og-image.png` — 1200×630 Open Graph / Twitter preview card (#19)
+- `styles.css` — dark-themed styling and mobile breakpoint below 700px (#20)
 - `script.js` — submit interception + `role="status"` confirmation that
   clears when a new entry starts (#8, #16)
 - `.nvmrc` — pinned Node 22 runtime version (#17)

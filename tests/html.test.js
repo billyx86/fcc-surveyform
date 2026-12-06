@@ -98,3 +98,56 @@ test("the demo form says it has no action and collects no data (#5)", () => {
         "form should say it is a demo and that no data is collected or sent"
     );
 });
+
+test("has a non-empty meta description (#19)", () => {
+    const m = html.match(/<meta\b[^>]*\bname=["']description["'][^>]*>/i);
+    assert.ok(m, "no <meta name=\"description\"> tag");
+    const content = m[0].match(/\bcontent=["']([^"']+)["']/i)?.[1]?.trim() ?? "";
+    assert.ok(content.length > 0, "meta description content is empty");
+});
+
+test("has Open Graph and Twitter card metadata (#19)", () => {
+    const og = (prop) =>
+        html.match(new RegExp(`<meta\\b[^>]*\\bproperty=["']${prop}["'][^>]*>`, "i"))?.[0] ?? "";
+    const tw = (name) =>
+        html.match(new RegExp(`<meta\\b[^>]*\\bname=["']${name}["'][^>]*>`, "i"))?.[0] ?? "";
+    const contentOf = (tag) => tag.match(/\bcontent=["']([^"']+)["']/i)?.[1]?.trim() ?? "";
+
+    for (const prop of ["og:title", "og:description", "og:url", "og:image"]) {
+        const tag = og(prop);
+        assert.ok(tag, `missing <meta property="${prop}">`);
+        assert.ok(contentOf(tag).length > 0, `empty content on <meta property="${prop}">`);
+    }
+    const card = tw("twitter:card");
+    assert.ok(card, "missing <meta name=\"twitter:card\">");
+    assert.equal(contentOf(card), "summary_large_image", "twitter:card should be summary_large_image");
+
+    const twImage = tw("twitter:image");
+    assert.ok(twImage, "missing <meta name=\"twitter:image\">");
+    assert.ok(contentOf(twImage).length > 0, "empty content on <meta name=\"twitter:image\">");
+});
+
+test("has a favicon link pointing at a local file on disk (#19)", () => {
+    const m = html.match(/<link\b[^>]*\brel=["']icon["'][^>]*>/i);
+    assert.ok(m, "missing <link rel=\"icon\">");
+    const href = m[0].match(/\bhref=["']([^"']+)["']/i)?.[1] ?? "";
+    assert.ok(href.length > 0, "favicon link has no href");
+    assert.ok(!/^(https?:)?\/\//.test(href), `favicon href "${href}" should be a local file`);
+    assert.ok(existsSync(path.join(root, href)), `favicon file "${href}" does not exist`);
+});
+
+test("og-image.png exists and is a 1200x630 PNG (#19)", () => {
+    const ogPath = path.join(root, "og-image.png");
+    assert.ok(existsSync(ogPath), "og-image.png is missing");
+    const buf = readFileSync(ogPath);
+    assert.ok(buf.length >= 24, "og-image.png is too small to be a valid PNG");
+    assert.deepEqual(
+        [...buf.subarray(0, 4)],
+        [0x89, 0x50, 0x4e, 0x47],
+        "og-image.png does not start with PNG magic bytes"
+    );
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    assert.equal(width, 1200, `og-image.png width should be 1200, got ${width}`);
+    assert.equal(height, 630, `og-image.png height should be 630, got ${height}`);
+});
