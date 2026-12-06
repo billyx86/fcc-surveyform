@@ -161,3 +161,28 @@ test("the ratios that already passed keep passing (#14)", () => {
     assert.ok(contrast(text, PAGE) >= 4.5,
         `label text ${text} is only ${contrast(text, PAGE).toFixed(2)}:1 on the page`);
 });
+
+test("styles.css defines a @media (max-width: 700px) mobile breakpoint (#20)", () => {
+    const css = readFileSync(cssPath, "utf8");
+    const start = css.indexOf("@media (max-width: 700px)");
+    assert.notEqual(start, -1, "styles.css is missing a @media (max-width: 700px) block");
+    const open = css.indexOf("{", start);
+    assert.notEqual(open, -1, "@media (max-width: 700px) has no opening brace");
+    let depth = 0;
+    let end = -1;
+    for (let i = open; i < css.length; i++) {
+        if (css[i] === "{") depth++;
+        else if (css[i] === "}") {
+            depth--;
+            if (depth === 0) {
+                end = i;
+                break;
+            }
+        }
+    }
+    assert.notEqual(end, -1, "@media (max-width: 700px) block is unclosed");
+    const block = css.slice(open + 1, end);
+    assert.match(block, /width\s*:\s*100%/, "mobile breakpoint should set width: 100%");
+    assert.match(block, /height\s*:\s*auto/, "mobile breakpoint should set height: auto");
+    assert.match(block, /min-width\s*:\s*0/, "mobile breakpoint should reset min-width: 0");
+});
