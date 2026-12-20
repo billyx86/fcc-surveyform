@@ -39,6 +39,25 @@ Open `index.html` in a browser.
   native constraint validation is untouched (invalid submits are still
   blocked before any feedback is shown).
 
+## Regenerating og-image.png
+
+The committed `og-image.png` social preview card (`1200x630` PNG) has a
+reproducible generator at `scripts/make-og-image.py` built with **Python 3**
+and **Pillow** (#22).
+
+To regenerate `og-image.png` in place:
+
+```sh
+python3 scripts/make-og-image.py
+```
+
+To preview the output on a `1200x630` canvas without touching the committed
+file:
+
+```sh
+python3 scripts/make-og-image.py --out /tmp/og-preview.png
+```
+
 ## Tests
 
 A `node:test` suite validates the HTML, CSS, script behaviour and repo
